@@ -634,7 +634,7 @@ function settings() {
   b.append(pst, pbtn);
   refreshPush();
 
-  b.append(h("div", { class: "lbl" }, "聊天背景（兩個人會一起變）"));
+  b.append(h("div", { class: "lbl" }, "聊天背景（只會改你自己看到的）"));
   const bgPick = h("input", { type: "file", accept: "image/*", hidden: "" });
   bgPick.onchange = async () => {
     const f = bgPick.files[0]; bgPick.value = ""; if (!f) return;
@@ -643,17 +643,17 @@ function settings() {
       let data;
       if (f.size < 650 * 1024) data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
       else data = await LC.compress(f);
-      await setDoc(doc(db, "settings", "main"), { bg: data }, { merge: true });
+      await setDoc(doc(db, "users", LC.me.uid, "prefs", "main"), { bg: data }, { merge: true });
       toast("背景換好了");
     } catch (e) { toast("背景上傳失敗"); }
   };
   const fade = h("input", { type: "range", min: "0", max: "0.8", step: "0.05", style: "width:100%" });
   fade.value = String(LC.bgFade);
   fade.oninput = () => LC.applyBg(LC.bg, Number(fade.value));
-  fade.onchange = () => setDoc(doc(db, "settings", "main"), { bgFade: Number(fade.value) }, { merge: true }).catch(() => toast("儲存失敗"));
+  fade.onchange = () => setDoc(doc(db, "users", LC.me.uid, "prefs", "main"), { bgFade: Number(fade.value) }, { merge: true }).catch(() => toast("儲存失敗"));
   b.append(bgPick, h("div", { class: "row2" },
     h("button", { class: "btn", onclick: () => bgPick.click() }, "上傳背景圖"),
-    h("button", { class: "btn danger", onclick: () => confirmBox("要拿掉聊天背景嗎？", "拿掉", () => setDoc(doc(db, "settings", "main"), { bg: null }, { merge: true })) }, "拿掉背景")),
+    h("button", { class: "btn danger", onclick: () => confirmBox("要拿掉聊天背景嗎？", "拿掉", () => setDoc(doc(db, "users", LC.me.uid, "prefs", "main"), { bg: null }, { merge: true })) }, "拿掉背景")),
     h("p", { class: "hint" }, "背景淡化（往右越淡，字越好讀）"), fade);
 
   b.append(h("div", { class: "lbl" }, "照片畫質"));
