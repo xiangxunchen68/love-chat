@@ -263,18 +263,29 @@ async function view(src, orig) {
 }
 $("viewer").onclick = e => { if (e.target.id === "vDl") return; $("viewer").hidden = true; viewToken++; };
 
-// 聊天背景（存在共用設定裡，兩個人一起變）
-let bgData = null, bgFade = 0.45;
+// 聊天背景（每個人自己的，固定不跟著捲動）
+let bgData = null, bgFade = 0.45, sharedBg = null, sharedFade = null, myBg, myFade;
 function applyBg(bg, fade) {
   bgData = bg || null;
   if (fade !== undefined && fade !== null) bgFade = fade;
-  const l = $("list");
+  let l = $("bgLayer");
+  if (!l) {
+    l = document.createElement("div"); l.id = "bgLayer";
+    l.style.cssText = "position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:repeat;background-position:center top";
+    document.body.prepend(l);
+    document.body.style.background = "transparent";
+  }
+  $("list").style.backgroundImage = "";
   if (!bgData) { l.style.backgroundImage = ""; return; }
   const ov = "rgba(255,255,255," + bgFade + ")";
   l.style.backgroundImage = "linear-gradient(" + ov + "," + ov + "),url(\"" + bgData + "\")";
   l.style.backgroundSize = "auto, 450px auto";
-  l.style.backgroundRepeat = "repeat";
-  l.style.backgroundAttachment = "local";
+}
+function refreshBg() {
+  // 自己有設定就用自己的；沒設定過就沿用以前的共用背景
+  const bg = myBg !== undefined ? myBg : sharedBg;
+  const fd = myFade !== undefined && myFade !== null ? myFade : sharedFade;
+  applyBg(bg, fd);
 }
 
 // ---------- 登入 ----------
@@ -430,15 +441,17 @@ function startChat() {
   }, () => {}));
   // 我自己的偏好：對方暱稱
   unsubs.push(onSnapshot(doc(db, "users", me.uid, "prefs", "main"), s => {
-    nick = (s.data() || {}).nick || "";
-    refreshNames();
+    const pd = s.data() || {};
+    nick = pd.nick || "";
+    myBg = pd.bg; myFade = pd.bgFade;
+    refreshNames(); refreshBg();
   }, () => {}));
   // 共用設定：紀念日、顏色、公告
   unsubs.push(onSnapshot(doc(db, "settings", "main"), s => {
     const d = s.data() || {};
     if (d.start) showDays(d.start);
     if (d.color !== undefined && d.color !== null) applyColor(d.color);
-    applyBg(d.bg || null, d.bgFade);
+    sharedBg = d.bg || null; sharedFade = d.bgFade; refreshBg();
     pin = d.pin || null;
     $("pin").hidden = !pin;
     if (pin) $("pinText").textContent = "📢 " + pin.text;
@@ -784,6 +797,6 @@ window.LC = {
 // 背景接收通知用
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
-<script type="module" src="extras.js?v=4"></script>
+<script type="module" src="extras.js?v=5"></script>
 </body>
 </html>
