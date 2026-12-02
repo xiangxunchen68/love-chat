@@ -143,8 +143,8 @@
   <footer>
     <label class="icon" title="照片/影片">📷<input type="file" accept="image/*,video/*" id="file" multiple hidden></label>
     <label class="icon" title="檔案">📎<input type="file" id="anyFile" hidden></label>
-    <button class="icon" id="stkBtn" title="貼圖">😊</button>
     <textarea id="input" rows="1" placeholder="說點什麼…"></textarea>
+    <button class="icon" id="stkBtn" title="貼圖">😊</button>
     <button id="send" title="長按可以悄悄傳送">送出</button>
   </footer>
 </div>
@@ -575,9 +575,16 @@ function drawStickers() {
     grid.appendChild(b);
   });
   stk.replaceChildren(bar, grid);
+  // 分類列停在原本的位置，不跳回最左邊
+  bar.scrollLeft = stkScroll;
+  bar.addEventListener("scroll", () => { stkScroll = bar.scrollLeft; });
 }
+let stkScroll = 0;
 drawStickers();
-$("stkBtn").onclick = () => { stk.hidden = !stk.hidden; };
+$("stkBtn").onclick = () => {
+  stk.hidden = !stk.hidden;
+  const bar = stk.querySelector(".stkTabs"); if (bar && !stk.hidden) bar.scrollLeft = stkScroll;
+};
 
 // 照片和影片：照片聊天室裡放小圖，同時保留原圖；影片切塊存（上限 15 MB）；可以一次選很多張
 $("file").onchange = async e => {
