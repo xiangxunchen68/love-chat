@@ -263,7 +263,7 @@ async function view(src, orig) {
 }
 $("viewer").onclick = e => { if (e.target.id === "vDl") return; $("viewer").hidden = true; viewToken++; };
 
-// 聊天背景（每個人自己的，固定不跟著捲動）
+// 聊天背景（兩個人共用，固定不捲動，跟著螢幕大小縮放）
 let bgData = null, bgFade = 0.45, sharedBg = null, sharedFade = null, myBg, myFade;
 function applyBg(bg, fade) {
   bgData = bg || null;
@@ -271,7 +271,7 @@ function applyBg(bg, fade) {
   let l = $("bgLayer");
   if (!l) {
     l = document.createElement("div"); l.id = "bgLayer";
-    l.style.cssText = "position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:repeat;background-position:center top";
+    l.style.cssText = "position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat;background-position:center";
     document.body.prepend(l);
     document.body.style.background = "transparent";
   }
@@ -279,13 +279,11 @@ function applyBg(bg, fade) {
   if (!bgData) { l.style.backgroundImage = ""; return; }
   const ov = "rgba(255,255,255," + bgFade + ")";
   l.style.backgroundImage = "linear-gradient(" + ov + "," + ov + "),url(\"" + bgData + "\")";
-  l.style.backgroundSize = "auto, 450px auto";
+  l.style.backgroundSize = "cover, cover";
 }
 function refreshBg() {
-  // 自己有設定就用自己的；沒設定過就沿用以前的共用背景
-  const bg = myBg !== undefined ? myBg : sharedBg;
-  const fd = myFade !== undefined && myFade !== null ? myFade : sharedFade;
-  applyBg(bg, fd);
+  // 兩個人共用同一個背景
+  applyBg(sharedBg, sharedFade);
 }
 
 // ---------- 登入 ----------
@@ -797,6 +795,6 @@ window.LC = {
 // 背景接收通知用
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
-<script type="module" src="extras.js?v=5"></script>
+<script type="module" src="extras.js?v=6"></script>
 </body>
 </html>
