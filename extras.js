@@ -128,7 +128,7 @@ function photos() {
 
 // ---------- 影片、檔案和原圖（切成小塊、用原始位元組存進資料庫，上限 15 MB） ----------
 const MAX = 15 * 1024 * 1024, CH = 900 * 1024;
-const keepOriginal = () => { try { return localStorage.getItem("keepOrig") !== "0"; } catch (e) { return true; } };
+const keepOriginal = () => { try { return localStorage.getItem("keepOrig") === "1"; } catch (e) { return false; } };
 async function uploadChunks(f, label) {
   const ref = doc(collection(db, "files"));
   const buf = new Uint8Array(await f.arrayBuffer());
@@ -146,8 +146,8 @@ async function sendFile(f) {
   try { const meta = await uploadChunks(f, "上傳中"); await LC.send({ file: meta }); toast("已傳送"); }
   catch (e) { toast("上傳失敗"); }
 }
-async function uploadOriginal(f) {
-  if (!keepOriginal()) return null;
+async function uploadOriginal(f, force) {
+  if (!force && !keepOriginal()) return null;
   if (f.size > MAX) { toast("原圖超過 15 MB，這張只傳一般畫質"); return null; }
   try { return await uploadChunks(f, "上傳原圖"); } catch (e) { toast("原圖上傳失敗，改傳一般畫質"); return null; }
 }
@@ -659,8 +659,8 @@ function settings() {
   b.append(h("div", { class: "lbl" }, "照片畫質"));
   const ko = h("input", { type: "checkbox", style: "width:20px;height:20px;vertical-align:middle;margin-right:8px" });
   ko.checked = keepOriginal();
-  ko.onchange = () => { try { localStorage.setItem("keepOrig", ko.checked ? "1" : "0"); } catch (e) {} toast(ko.checked ? "之後的照片會保留原圖" : "之後的照片只傳一般畫質"); };
-  b.append(h("label", { class: "card", style: "display:block;cursor:pointer" }, ko, "傳照片時保留原圖（點開照片就是原始畫質）"),
+  ko.onchange = () => { try { localStorage.setItem("keepOrig", ko.checked ? "1" : "0"); } catch (e) {} toast(ko.checked ? "相簿的照片會保留原圖" : "相簿的照片只存一般畫質"); };
+  b.append(h("label", { class: "card", style: "display:block;cursor:pointer" }, ko, "相簿的照片保留原圖（聊天室傳照片時會另外問你要不要高清）"),
     h("p", { class: "hint" }, "原圖比較佔空間：免費空間大約可以放 200～300 張原圖，滿了之後新的東西會傳不上去。"));
 
   b.append(h("div", { class: "lbl" }, "表情包"));
