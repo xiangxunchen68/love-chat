@@ -141,7 +141,7 @@
   <div id="replyBar" hidden><span id="replyText"></span><button id="replyX" title="取消回覆">✕</button></div>
   <div id="stickers" hidden></div>
   <footer>
-    <button class="icon" id="camBtn" title="拍照/錄影">📷</button>
+    <button class="icon" id="shotBtn" title="拍照/錄影">📷</button>
     <button class="icon" id="clipBtn" title="相簿/檔案">📎</button>
     <input type="file" accept="image/*,video/*" id="file" multiple hidden>
     <input type="file" id="anyFile" hidden>
@@ -640,7 +640,7 @@ function chooser(items) {
   w.onclick = e => { if (e.target === w) w.remove(); };
   document.body.appendChild(w);
 }
-$("camBtn").onclick = () => chooser([["📸 拍照", "camP"], ["🎥 錄影", "camV"]]);
+$("shotBtn").onclick = () => chooser([["📸 拍照", "camP"], ["🎥 錄影", "camV"]]);
 $("clipBtn").onclick = () => chooser([["🖼️ 相簿（照片／影片）", "file"], ["📄 檔案", "anyFile"]]);
 $("anyFile").onchange = e => {
   const f = e.target.files[0]; e.target.value = "";
