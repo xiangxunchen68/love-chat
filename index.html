@@ -612,17 +612,37 @@ $("stkBtn").onclick = () => {
 // 照片和影片：照片聊天室裡放小圖，同時保留原圖；影片切塊存（上限 15 MB）；可以一次選很多張
 $("file").onchange = async e => {
   const fs = Array.from(e.target.files); e.target.value = "";
+  // 照片先問一次：一般（壓縮）還是高清原圖
+  const nPhoto = fs.filter(f => !f.type.startsWith("video/")).length;
+  let hd = false;
+  if (nPhoto) { hd = await askHD(nPhoto); if (hd === null) return; }
   for (const f of fs) {
     if (f.type.startsWith("video/")) { if (window.LCX) await window.LCX.sendFile(f); continue; }
     try {
       toast("照片處理中…");
-      let keep = true; try { keep = localStorage.getItem("keepOrig") !== "0"; } catch {}
-      const pre = keep ? await compress(f, 1080, 300000) : await compress(f);   // 有原圖的話，聊天室預覽用小一點的
-      const orig = window.LCX ? await window.LCX.uploadOriginal(f) : null;
+      const pre = hd ? await compress(f, 1080, 300000) : await compress(f);   // 有原圖的話，聊天室預覽用小一點的
+      const orig = hd && window.LCX ? await window.LCX.uploadOriginal(f, true) : null;
       await send(orig ? { img: pre, orig: orig } : { img: pre });
     } catch { toast("這張照片讀不了"); }
   }
 };
+function askHD(n) {
+  return new Promise(done => {
+    const w = document.createElement("div"); w.className = "cfm";
+    const box = document.createElement("div"); box.className = "cfmBox";
+    const p = document.createElement("p"); p.textContent = "傳送 " + n + " 張照片";
+    const col = document.createElement("div"); col.style.cssText = "display:flex;flex-direction:column;gap:8px";
+    [["傳送", false, "o"], ["高清原圖傳送（比較大）", true, "o"], ["取消", null, "c"]].forEach(([t, v, cls]) => {
+      const b = document.createElement("button"); b.className = cls; b.textContent = t;
+      b.style.cssText = "width:100%;padding:12px;font-size:16px" + (v === true ? ";background:#fff;color:var(--pink-d);border:1px solid var(--pink)" : "");
+      b.onclick = () => { w.remove(); done(v); };
+      col.appendChild(b);
+    });
+    box.append(p, col); w.appendChild(box);
+    w.onclick = e => { if (e.target === w) { w.remove(); done(null); } };
+    document.body.appendChild(w);
+  });
+}
 $("camP").onchange = $("file").onchange;
 $("camV").onchange = $("file").onchange;
 // 📷 拍照／錄影；📎 相簿／檔案
@@ -844,6 +864,6 @@ window.LC = {
 // 背景接收通知用
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
-<script type="module" src="extras.js?v=6"></script>
+<script type="module" src="extras.js?v=7"></script>
 </body>
 </html>
